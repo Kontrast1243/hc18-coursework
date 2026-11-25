@@ -4,6 +4,7 @@ from PIL import Image
 import cv2
 import numpy as np
 import math
+import argparse
 
 
 total_error = 0
@@ -11,14 +12,26 @@ max_error = 0
 max_error_filename = None
 cnt = 0
 
-DATA_DIR = Path("/Users/mihailprohorov/Desktop/учеба/курсовая 2026/HC18/training_set")
-CSV_PATH = Path("/Users/mihailprohorov/Desktop/учеба/курсовая 2026/HC18/training_set_pixel_size_and_HC.csv")
+parser = argparse.ArgumentParser()
+parser.add_argument(
+    "--data-dir",
+    type=Path,
+    default=Path(__file__).resolve().parent / "HC18",
+)
+parser.add_argument("--filename")
+args = parser.parse_args()
+
+DATA_DIR = args.data_dir / "training_set"
+CSV_PATH = args.data_dir / "training_set_pixel_size_and_HC.csv"
 
 with CSV_PATH.open(encoding="utf-8", newline="", ) as file:
     reader = csv.DictReader(file)
 
     for row in reader:
         filename = row["filename"]
+
+        if args.filename is not None and filename != args.filename:
+            continue
 
         image_path = DATA_DIR / filename
         annotation_path = DATA_DIR / f"{Path(filename).stem}_Annotation.png"
