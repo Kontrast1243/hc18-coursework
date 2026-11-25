@@ -7,6 +7,34 @@ import math
 import argparse
 
 
+def parse_measurement(row):
+    pixel_size = float(row["pixel size(mm)"])
+    true_hc = float(row["head circumference (mm)"])
+    return pixel_size, true_hc
+
+
+def fit_ellipse(annotation):
+    mask = np.array(annotation)
+    _, mask = cv2.threshold(mask, 127, 255, cv2.THRESH_BINARY)
+    points = cv2.findNonZero(mask)
+
+    if points is None or len(points) < 5:
+        return None
+
+    return cv2.fitEllipse(points)
+
+
+def calculate_circumference_mm(ellipse, pixel_size):
+    _, axes, _ = ellipse
+    a = axes[0] / 2
+    b = axes[1] / 2
+
+    perimeter_px = math.pi * (
+        3 * (a + b) - math.sqrt((3 * a + b) * (a + 3 * b))
+    )
+    return perimeter_px * pixel_size
+
+
 total_error = 0
 max_error = 0
 max_error_filename = None
@@ -39,26 +67,14 @@ with CSV_PATH.open(encoding="utf-8", newline="", ) as file:
         image = Image.open(image_path).convert("L")
         annotation = Image.open(annotation_path).convert("L")
 
-        pixel_size = float(row["pixel size(mm)"])
-        true_hc = float(row["head circumference (mm)"])
+        pixel_size, true_hc = parse_measurement(row)
+        ellipse = fit_ellipse(annotation)
 
-        mask = np.array(annotation)
-        _, mask = cv2.threshold(mask, 127, 255, cv2.THRESH_BINARY)
-        points = cv2.findNonZero(mask)
-
-        if points is None or len(points) < 5:
+        if ellipse is None:
             print(f"Недостаточно точек: {filename}")
             continue
 
-        ellipse = cv2.fitEllipse(points)
-        center, axes, angle = ellipse
-
-        a = axes[0] / 2
-        b = axes[1] / 2
-
-        perimeter_px = math.pi * (3 * (a + b) - math.sqrt((3 * a + b) * (a + 3 * b)))
-
-        predicted_hc = perimeter_px * pixel_size
+        predicted_hc = calculate_circumference_mm(ellipse, pixel_size)
 
         error = abs(predicted_hc - true_hc)
 
