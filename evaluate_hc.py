@@ -26,7 +26,6 @@ def fit_ellipse(annotation):
     return cv2.fitEllipse(points)
 
 
-# Допуск в мм для погрешности численного подбора эллипса в OpenCV.
 PADDING_TOLERANCE_MM = 1e-4
 
 
