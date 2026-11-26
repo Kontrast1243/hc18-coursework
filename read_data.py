@@ -85,56 +85,61 @@ def check_sizes(images_folder):
     return checked == 24 and mismatches == 0
 
 
-project_folder = Path(__file__).resolve().parent
-dataset_folder = project_folder / "HC18"
-images_folder = dataset_folder / "training_set"
+def main():
+    project_folder = Path(__file__).resolve().parent
+    dataset_folder = project_folder / "HC18"
+    images_folder = dataset_folder / "training_set"
 
-parser = argparse.ArgumentParser()
-parser.add_argument("filename", nargs="?", default="666_HC.png", help="Имя снимка из training_set")
-parser.add_argument("--check-sizes", action="store_true",
-                    help="Проверить размеры масок всех 24 нестандартных кадров HC18")
-args = parser.parse_args()
-if args.check_sizes:
-    raise SystemExit(0 if check_sizes(images_folder) else 1)
-filename = args.filename
-image_path = images_folder / filename
-annotation_path = images_folder / f"{image_path.stem}_Annotation.png"
-csv_path = dataset_folder / "training_set_pixel_size_and_HC.csv"
+    parser = argparse.ArgumentParser()
+    parser.add_argument("filename", nargs="?", default="666_HC.png", help="Имя снимка из training_set")
+    parser.add_argument("--check-sizes", action="store_true",
+                        help="Проверить размеры масок всех 24 нестандартных кадров HC18")
+    args = parser.parse_args()
+    if args.check_sizes:
+        raise SystemExit(0 if check_sizes(images_folder) else 1)
+    filename = args.filename
+    image_path = images_folder / filename
+    annotation_path = images_folder / f"{image_path.stem}_Annotation.png"
+    csv_path = dataset_folder / "training_set_pixel_size_and_HC.csv"
 
-with Image.open(image_path) as original:
-    image = original.convert("RGB")
+    with Image.open(image_path) as original:
+        image = original.convert("RGB")
 
-with Image.open(annotation_path) as original_annotation:
-    annotation = original_annotation.convert("L")
+    with Image.open(annotation_path) as original_annotation:
+        annotation = original_annotation.convert("L")
 
-if image.size != annotation.size:
-    raise ValueError("У снимка и разметки разные размеры.")
+    if image.size != annotation.size:
+        raise ValueError("У снимка и разметки разные размеры.")
 
-pixel_size, circumference = read_measurement(csv_path, filename)
+    pixel_size, circumference = read_measurement(csv_path, filename)
 
-mask = annotation.point(lambda brightness: 255 if brightness > 0 else 0)
+    mask = annotation.point(lambda brightness: 255 if brightness > 0 else 0)
 
-overlay = image.copy()
-overlay.paste("yellow", (0, 0, image.width, image.height), mask)
+    overlay = image.copy()
+    overlay.paste("yellow", (0, 0, image.width, image.height), mask)
 
-output_path = project_folder / f"{image_path.stem}_overlay.png"
-overlay.save(output_path)
+    output_path = project_folder / f"{image_path.stem}_overlay.png"
+    overlay.save(output_path)
 
-filled_mask = fill_contour(mask)
-gray = image.convert("L")
-input_image, input_mask, box = pad_pair(gray, filled_mask)
+    filled_mask = fill_contour(mask)
+    gray = image.convert("L")
+    input_image, input_mask, box = pad_pair(gray, filled_mask)
 
-assert input_image.size == input_mask.size == (800, 576)
-assert set(np.unique(input_mask)) <= {0, 255}
-assert np.array_equal(np.asarray(input_image.crop(box)), np.asarray(gray))
-assert np.array_equal(np.asarray(input_mask.crop(box)), np.asarray(filled_mask))
-print(f"{filename}: {gray.size} → {input_image.size}, область кадра {box}, проверка OK")
-mask_path = project_folder / f"{image_path.stem}_mask.png"
-filled_mask.save(mask_path)
+    assert input_image.size == input_mask.size == (800, 576)
+    assert set(np.unique(input_mask)) <= {0, 255}
+    assert np.array_equal(np.asarray(input_image.crop(box)), np.asarray(gray))
+    assert np.array_equal(np.asarray(input_mask.crop(box)), np.asarray(filled_mask))
+    print(f"{filename}: {gray.size} → {input_image.size}, область кадра {box}, проверка OK")
+    mask_path = project_folder / f"{image_path.stem}_mask.png"
+    filled_mask.save(mask_path)
 
-filled_overlay = image.copy()
-opacity = filled_mask.point(lambda pixel: pixel // 3)
-filled_overlay.paste("turquoise", (0, 0, image.width, image.height), opacity)
-filled_overlay.paste("yellow", (0, 0, image.width, image.height), mask)
-filled_overlay_path = project_folder / f"{image_path.stem}_filled_overlay.png"
-filled_overlay.save(filled_overlay_path)
+    filled_overlay = image.copy()
+    opacity = filled_mask.point(lambda pixel: pixel // 3)
+    filled_overlay.paste("turquoise", (0, 0, image.width, image.height), opacity)
+    filled_overlay.paste("yellow", (0, 0, image.width, image.height), mask)
+    filled_overlay_path = project_folder / f"{image_path.stem}_filled_overlay.png"
+    filled_overlay.save(filled_overlay_path)
+
+
+if __name__ == "__main__":
+    main()
