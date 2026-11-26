@@ -44,6 +44,23 @@ def fill_contour(contour):
     return Image.fromarray(result)
 
 
+def pad_pair(image, mask, target_size=(800, 576)):
+    if image.size != mask.size:
+        raise ValueError("Размеры снимка и маски различаются.")
+
+    w, h = image.size
+    dw, dh = target_size[0] - w, target_size[1] - h
+    if dw < 0 or dh < 0:
+        raise ValueError("Кадр больше выбранного входа.")
+
+    left, top = dw // 2, dh // 2
+    border = (left, top, dw - left, dh - top)
+    box = (left, top, left + w, top + h)
+    padded_image = ImageOps.expand(image, border, fill=0)
+    padded_mask = ImageOps.expand(mask, border, fill=0)
+    return padded_image, padded_mask, box
+
+
 def check_sizes(images_folder):
     checked = 0
     mismatches = 0
@@ -104,6 +121,14 @@ output_path = project_folder / f"{image_path.stem}_overlay.png"
 overlay.save(output_path)
 
 filled_mask = fill_contour(mask)
+gray = image.convert("L")
+input_image, input_mask, box = pad_pair(gray, filled_mask)
+
+assert input_image.size == input_mask.size == (800, 576)
+assert set(np.unique(input_mask)) <= {0, 255}
+assert np.array_equal(np.asarray(input_image.crop(box)), np.asarray(gray))
+assert np.array_equal(np.asarray(input_mask.crop(box)), np.asarray(filled_mask))
+print(f"{filename}: {gray.size} → {input_image.size}, область кадра {box}, проверка OK")
 mask_path = project_folder / f"{image_path.stem}_mask.png"
 filled_mask.save(mask_path)
 
