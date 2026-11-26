@@ -15,7 +15,7 @@ def calculate_circumference_mm(ellipse, pixel_size):
     return perimeter_px * pixel_size
 
 
-def measure_mask_hc(mask, pixel_size):
+def fit_mask_ellipse(mask):
     contours, _ = cv2.findContours(
         np.asarray(mask, dtype=np.uint8), cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_NONE
     )
@@ -27,11 +27,14 @@ def measure_mask_hc(mask, pixel_size):
     ellipse = cv2.fitEllipse(contour)
     if not all(math.isfinite(axis) and axis > 0 for axis in ellipse[1]):
         raise ValueError("Не удалось определить оси эллипса")
-    return calculate_circumference_mm(ellipse, pixel_size)
+    return ellipse
+
+
+def measure_mask_hc(mask, pixel_size):
+    return calculate_circumference_mm(fit_mask_ellipse(mask), pixel_size)
 
 
 def mask_overlap(prediction, reference):
-    """Коэффициенты Dice и IoU для двух бинарных масок одинакового размера."""
     prediction = np.asarray(prediction, dtype=bool)
     reference = np.asarray(reference, dtype=bool)
     if prediction.shape != reference.shape:
