@@ -3,9 +3,9 @@ from pathlib import Path
 from PIL import Image
 import cv2
 import numpy as np
-import math
 import argparse
 
+from hc_metrics import calculate_circumference_mm, measure_mask_hc
 from read_data import fill_contour, pad_pair
 
 
@@ -26,34 +26,8 @@ def fit_ellipse(annotation):
     return cv2.fitEllipse(points)
 
 
-def calculate_circumference_mm(ellipse, pixel_size):
-    _, axes, _ = ellipse
-    a = axes[0] / 2
-    b = axes[1] / 2
-
-    perimeter_px = math.pi * (
-        3 * (a + b) - math.sqrt((3 * a + b) * (a + 3 * b))
-    )
-    return perimeter_px * pixel_size
-
-
 # Допуск в мм для погрешности численного подбора эллипса в OpenCV.
 PADDING_TOLERANCE_MM = 1e-4
-
-
-def measure_mask_hc(mask, pixel_size):
-    contours, _ = cv2.findContours(
-        np.asarray(mask, dtype=np.uint8), cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_NONE
-    )
-    if not contours:
-        raise ValueError("Маска пуста")
-    contour = max(contours, key=cv2.contourArea)
-    if len(contour) < 5 or cv2.contourArea(contour) <= 0:
-        raise ValueError("Недостаточно точек внешней границы для эллипса")
-    ellipse = cv2.fitEllipse(contour)
-    if not all(math.isfinite(axis) and axis > 0 for axis in ellipse[1]):
-        raise ValueError("Не удалось определить оси эллипса")
-    return calculate_circumference_mm(ellipse, pixel_size)
 
 
 def check_padding_hc(image, annotation, pixel_size):
