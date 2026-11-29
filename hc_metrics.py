@@ -21,7 +21,6 @@ def fit_contour_ellipse(points):
     hull = cv2.convexHull(points)
     if len(hull) < 3:
         raise ValueError("Точки видимой дуги лежат на одной прямой")
-    # Пять вершин оболочки уже гарантируют наличие пяти разных точек.
     if len(hull) < 5 and len(np.unique(points, axis=0)) < 5:
         raise ValueError("Для видимой дуги нужно хотя бы пять различных точек")
     ellipse = cv2.fitEllipse(points)
@@ -32,7 +31,6 @@ def fit_contour_ellipse(points):
 
 
 def fit_mask_ellipse(mask, *, frame_box=None):
-    """Вернуть эллипс в координатах маски с учётом области исходного кадра."""
     pixels = np.asarray(mask, dtype=np.uint8)
     height, width = pixels.shape
     left, top, right, bottom = frame_box if frame_box is not None else (0, 0, width, height)
@@ -47,7 +45,6 @@ def fit_mask_ellipse(mask, *, frame_box=None):
     contour = max(contours, key=cv2.contourArea)
     if cv2.contourArea(contour) <= 0:
         raise ValueError("Недостаточно точек внешней границы для эллипса")
-    # При обрезке головы на рамке появляется прямой участок вместо контура головы.
     x, y = contour[:, 0].T
     inside = (x > left) & (x < right - 1) & (y > top) & (y < bottom - 1)
     if not inside.all():

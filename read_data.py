@@ -12,7 +12,6 @@ def fill_contour(contour):
     line = np.asarray(contour, dtype=np.uint8)
     padded = np.pad(line, 1)
     cv2.floodFill(padded, None, (0, 0), 255, flags=4)
-    # После заливки снаружи нули остаются только внутри замкнутого контура.
     interior = padded[1:-1, 1:-1] == 0
     if interior.any():
         filled = interior | (line != 0)

@@ -78,10 +78,9 @@ class PipelineTests(unittest.TestCase):
         mask = np.full((32, 32), 255, dtype=np.uint8)
         with self.assertRaisesRegex(ValueError, "видимой дуги"):
             measure_mask_hc(mask, 0.2)
-        mask[:, 16:] = 0  # Единственная видимая граница — прямая линия.
+        mask[:, 16:] = 0
         with self.assertRaisesRegex(ValueError, "видимой дуги"):
             measure_mask_hc(mask, 0.2)
-        # При обходе тонкого отростка OpenCV возвращается по тем же пикселям.
         spike = np.zeros((5, 6), dtype=np.uint8)
         spike[0, :2] = spike[1:3, 1] = spike[3, 2] = 255
         with self.assertRaisesRegex(ValueError, "видимой дуги"):

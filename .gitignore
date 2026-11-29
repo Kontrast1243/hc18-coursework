@@ -6,11 +6,9 @@ __pycache__/
 *_overlay.png
 *_mask.png
 
-# Локальные данные и виртуальные окружения
 /data/
 /venv/
 
-# Веса моделей
 /weights/
 /checkpoints/
 *.pt
