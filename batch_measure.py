@@ -13,10 +13,11 @@ from single_image import read_gray
 
 
 ROOT = Path(__file__).resolve().parent
+HC_ERROR_CAP_PCT = 5.0
 FIELDS = (
     "filename", "mask_source", "pixel_size_mm", "hc_true_mm", "hc_pred_mm",
     "error_mm", "abs_error_mm", "dice", "iou", "major_axis_px", "minor_axis_px",
-    "status", "detail",
+    "status", "detail", "penalized_hc_error_pct",
 )
 
 
@@ -70,13 +71,20 @@ def measure_frame(filename, metadata, data_dir, masks_dir):
         row["status"] = "ellipse_error"
         ellipse = fit_mask_ellipse(mask)
         row["major_axis_px"], row["minor_axis_px"] = sorted(ellipse[1], reverse=True)
-        row["hc_pred_mm"] = calculate_circumference_mm(ellipse, row["pixel_size_mm"])
+        predicted = calculate_circumference_mm(ellipse, row["pixel_size_mm"])
+        if not math.isfinite(predicted) or predicted <= 0:
+            raise ValueError("Расчёт HC дал некорректную окружность")
+        row["hc_pred_mm"] = predicted
         if "hc_true_mm" in row:
             row["error_mm"] = row["hc_pred_mm"] - row["hc_true_mm"]
             row["abs_error_mm"] = abs(row["error_mm"])
+            row["penalized_hc_error_pct"] = min(
+                row["abs_error_mm"] / row["hc_true_mm"] * 100, HC_ERROR_CAP_PCT
+            )
         row["status"] = "ok"
     except (OSError, ValueError, cv2.error) as error:
         row["detail"] = str(error)
+        row["penalized_hc_error_pct"] = HC_ERROR_CAP_PCT
     return row
 
 
