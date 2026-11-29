@@ -1,34 +1,23 @@
 import argparse
-import csv
 from pathlib import Path
 
 import cv2
 import numpy as np
-from PIL import Image, ImageDraw, ImageOps
+from PIL import Image, ImageOps
 
-
-def read_measurement(csv_path, filename):
-    with csv_path.open(encoding="utf-8", newline="") as file:
-        for row in csv.DictReader(file):
-            if row["filename"] == filename:
-                pixel_size = float(row["pixel size(mm)"])
-                circumference = float(row["head circumference (mm)"])
-                return pixel_size, circumference
-
-    raise ValueError(f"Снимок {filename} не найден в таблице {csv_path.name}")
+from hc_metrics import fit_contour_ellipse
 
 
 def fill_contour(contour):
-    padded = ImageOps.expand(contour, border=1, fill=0)
-    ImageDraw.floodfill(padded, (0, 0), 128)
+    line = np.asarray(contour, dtype=np.uint8)
+    padded = np.pad(line, 1)
+    cv2.floodFill(padded, None, (0, 0), 255, flags=4)
+    # После заливки снаружи нули остаются только внутри замкнутого контура.
+    interior = padded[1:-1, 1:-1] == 0
+    if interior.any():
+        filled = interior | (line != 0)
+        return Image.fromarray(filled.astype(np.uint8) * 255)
 
-    unpadded = ImageOps.crop(padded, border=1)
-    filled = unpadded.point(lambda pixel: 0 if pixel == 128 else 255)
-
-    if filled.histogram()[255] > contour.histogram()[255]:
-        return filled
-
-    line = np.asarray(contour)
     points = cv2.findNonZero(line)
     if points is None or len(points) < 5:
         raise ValueError("Для эллипса нужно хотя бы пять точек контура.")
@@ -38,7 +27,7 @@ def fill_contour(contour):
     if not touches_edge:
         raise ValueError("Контур разорван внутри кадра. Проверь разметку.")
 
-    ellipse = cv2.fitEllipse(points)
+    ellipse = fit_contour_ellipse(points)
     result = np.zeros_like(line)
     cv2.ellipse(result, ellipse, 255, cv2.FILLED)
     return Image.fromarray(result)
@@ -100,7 +89,6 @@ def main():
     filename = args.filename
     image_path = images_folder / filename
     annotation_path = images_folder / f"{image_path.stem}_Annotation.png"
-    csv_path = dataset_folder / "training_set_pixel_size_and_HC.csv"
 
     with Image.open(image_path) as original:
         image = original.convert("RGB")
@@ -110,8 +98,6 @@ def main():
 
     if image.size != annotation.size:
         raise ValueError("У снимка и разметки разные размеры.")
-
-    pixel_size, circumference = read_measurement(csv_path, filename)
 
     mask = annotation.point(lambda brightness: 255 if brightness > 0 else 0)
 

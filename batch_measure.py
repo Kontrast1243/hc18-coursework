@@ -89,6 +89,8 @@ def measure_frame(filename, metadata, data_dir, masks_dir):
 
 
 def run_batch(data_dir, split, masks_dir, output):
+    if masks_dir is not None and not masks_dir.is_dir():
+        raise ValueError(f"--masks-dir должен указывать на существующую папку с масками: {masks_dir}")
     index_path = data_dir / "frame_index.csv"
     if output.suffix.lower() != ".csv" or output.resolve() in {
         index_path.resolve(), split.resolve(), (data_dir / "training_set_pixel_size_and_HC.csv").resolve()

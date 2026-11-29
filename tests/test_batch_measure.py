@@ -10,6 +10,20 @@ from batch_measure import run_batch
 
 
 class BatchMeasureTests(unittest.TestCase):
+    def test_invalid_masks_directory_preserves_previous_report(self):
+        with TemporaryDirectory() as directory:
+            root = Path(directory)
+            split = root / "split.txt"
+            split.write_text("frame.png\n")
+            (root / "frame_index.csv").write_text("filename,image_path,annotation_path,pixel_size_mm,hc_true_mm\n")
+            output = root / "results.csv"
+            previous = b"filename,status\nold.png,ok\n"
+            output.write_bytes(previous)
+            for invalid_path in (root / "missing", output):
+                with self.subTest(path=invalid_path), self.assertRaisesRegex(ValueError, "--masks-dir"):
+                    run_batch(root, split, invalid_path, output)
+                self.assertEqual(output.read_bytes(), previous)
+
     def test_csv_preserves_failed_frames_and_measures_external_masks(self):
         with TemporaryDirectory() as directory:
             root = Path(directory)

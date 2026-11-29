@@ -1,6 +1,7 @@
 import argparse
 import csv
 import math
+import sys
 from pathlib import Path
 
 import cv2
@@ -73,7 +74,8 @@ def main():
     parser.add_argument("--pixel-size", type=float, help="Масштаб в мм/пиксель вместо значения из CSV")
     parser.add_argument("--output", type=Path, help="Путь к итоговому PNG")
     args = parser.parse_args()
-    path = args.image if args.image.is_file() else args.data_dir / "training_set" / args.image
+    training_dir = args.data_dir / "training_set"
+    path = args.image if args.image.is_file() else training_dir / args.image
     annotation_path = path.with_name(path.stem + "_Annotation.png")
     output = args.output or Path(f"{path.stem}_measurement_overlay.png")
     try:
@@ -83,9 +85,16 @@ def main():
         image = read_gray(path)
         annotation = None
         if annotation_path.is_file():
-            annotation = read_gray(annotation_path).point(lambda p: 255 if p else 0)
-            if annotation.size != image.size:
-                raise ValueError("Размеры снимка и экспертной границы различаются.")
+            try:
+                line = read_gray(annotation_path)
+                if line.size != image.size:
+                    raise ValueError("Размеры снимка и экспертной границы различаются.")
+                annotation = line.point(lambda p: 255 if p else 0)
+            except (OSError, ValueError) as error:
+                if args.mask is None:
+                    raise
+                print(f"Пропущена панель экспертного контура ({annotation_path.name}): {error}",
+                      file=sys.stderr)
         if args.mask:
             mask = read_gray(args.mask).point(lambda p: 255 if p else 0)
             source = "supplied mask"
@@ -96,8 +105,11 @@ def main():
             raise ValueError("Для кадра без экспертного контура укажите --mask.")
         if mask.size != image.size:
             raise ValueError("Размеры снимка и маски различаются.")
-        scale, reference = frame_measurements(args.data_dir / "training_set_pixel_size_and_HC.csv",
-                                              path.name)
+        scale, reference = None, None
+        resolved_image = path.resolve()
+        if resolved_image.parent == training_dir.resolve():
+            scale, reference = frame_measurements(args.data_dir / "training_set_pixel_size_and_HC.csv",
+                                                  resolved_image.name)
         if args.pixel_size is not None:
             scale = args.pixel_size
         if scale is None or not math.isfinite(scale) or scale <= 0:

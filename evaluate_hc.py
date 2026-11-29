@@ -1,17 +1,26 @@
+import argparse
 import csv
+import math
+import sys
 from pathlib import Path
-from PIL import Image
+
 import cv2
 import numpy as np
-import argparse
 
-from hc_metrics import calculate_circumference_mm, measure_mask_hc
+from build_index import METADATA_COLUMNS, METADATA_FILE
+from hc_metrics import calculate_circumference_mm, fit_contour_ellipse, measure_mask_hc
 from read_data import fill_contour, pad_pair
+from single_image import read_gray
+
+
+PADDING_TOLERANCE_MM = 1e-4
 
 
 def parse_measurement(row):
     pixel_size = float(row["pixel size(mm)"])
     true_hc = float(row["head circumference (mm)"])
+    if any(not math.isfinite(value) or value <= 0 for value in (pixel_size, true_hc)):
+        raise ValueError("Размер пикселя и HC должны быть конечными и положительными")
     return pixel_size, true_hc
 
 
@@ -23,10 +32,7 @@ def fit_ellipse(annotation):
     if points is None or len(points) < 5:
         return None
 
-    return cv2.fitEllipse(points)
-
-
-PADDING_TOLERANCE_MM = 1e-4
+    return fit_contour_ellipse(points)
 
 
 def check_padding_hc(image, annotation, pixel_size):
@@ -35,7 +41,7 @@ def check_padding_hc(image, annotation, pixel_size):
     _, padded, box = pad_pair(image, mask)
     restored = padded.crop(box)
     before = measure_mask_hc(mask, pixel_size)
-    with_padding = measure_mask_hc(padded, pixel_size)
+    with_padding = measure_mask_hc(padded, pixel_size, frame_box=box)
     after = measure_mask_hc(restored, pixel_size)
     delta = max(abs(with_padding - before), abs(after - before))
     pixels_match = np.array_equal(np.asarray(mask), np.asarray(restored))
@@ -46,84 +52,79 @@ def check_padding_hc(image, annotation, pixel_size):
     return pixels_match and delta <= PADDING_TOLERANCE_MM
 
 
-total_error = 0
-max_error = 0
-max_error_filename = None
-cnt = 0
+def evaluate(data_dir, selected_filename, check_padding):
+    image_dir = data_dir / "training_set"
+    checked = 0
+    failed = 0
+    measured = 0
+    total_error = 0.0
+    max_error = 0.0
+    max_error_filename = None
 
-parser = argparse.ArgumentParser()
-parser.add_argument(
-    "--data-dir",
-    type=Path,
-    default=Path(__file__).resolve().parent / "HC18",
-)
-parser.add_argument("--filename")
-parser.add_argument("--check-padding", action="store_true",
-                    help="Сравнить HC по заполненной маске до полей, с полями и после снятия")
-args = parser.parse_args()
-padding_checked = 0
-padding_failed = 0
-
-DATA_DIR = args.data_dir / "training_set"
-CSV_PATH = args.data_dir / "training_set_pixel_size_and_HC.csv"
-
-with CSV_PATH.open(encoding="utf-8", newline="", ) as file:
-    reader = csv.DictReader(file)
-
-    for row in reader:
-        filename = row["filename"]
-
-        if args.filename is not None and filename != args.filename:
-            continue
-
-        image_path = DATA_DIR / filename
-        annotation_path = DATA_DIR / f"{Path(filename).stem}_Annotation.png"
-
-        image = Image.open(image_path).convert("L")
-        annotation = Image.open(annotation_path).convert("L")
-
-        pixel_size, true_hc = parse_measurement(row)
-        if args.check_padding:
-            padding_checked += 1
-            print(filename)
+    with (data_dir / METADATA_FILE).open(encoding="utf-8-sig", newline="") as stream:
+        reader = csv.DictReader(stream)
+        if not set(METADATA_COLUMNS).issubset(reader.fieldnames or ()):
+            raise ValueError(f"Проверьте столбцы в {METADATA_FILE}")
+        for row in reader:
+            filename = row["filename"]
+            if selected_filename is not None and filename != selected_filename:
+                continue
+            checked += 1
             try:
-                success = check_padding_hc(image, annotation, pixel_size)
-            except (ValueError, cv2.error) as error:
-                print(f"  Ошибка измерения: {error}")
-                success = False
-            if not success:
-                padding_failed += 1
-            continue
+                pixel_size, true_hc = parse_measurement(row)
+                annotation = read_gray(image_dir / f"{Path(filename).stem}_Annotation.png")
+                if check_padding:
+                    print(filename)
+                    image = read_gray(image_dir / filename)
+                    if not check_padding_hc(image, annotation, pixel_size):
+                        failed += 1
+                    continue
 
-        ellipse = fit_ellipse(annotation)
+                ellipse = fit_ellipse(annotation)
+                if ellipse is None:
+                    print(f"Недостаточно точек: {filename}")
+                    failed += 1
+                    continue
+                predicted_hc = calculate_circumference_mm(ellipse, pixel_size)
+            except (OSError, TypeError, ValueError, cv2.error) as error:
+                print(f"{filename}: ошибка измерения: {error}", file=sys.stderr)
+                failed += 1
+                continue
 
-        if ellipse is None:
-            print(f"Недостаточно точек: {filename}")
-            continue
+            error = abs(predicted_hc - true_hc)
+            total_error += error
+            measured += 1
+            if max_error_filename is None or error > max_error:
+                max_error = error
+                max_error_filename = filename
 
-        predicted_hc = calculate_circumference_mm(ellipse, pixel_size)
-
-        error = abs(predicted_hc - true_hc)
-
-        total_error += error
-        cnt += 1
-
-        if error > max_error:
-            max_error = error
-            max_error_filename = filename
-
-
-if args.check_padding:
-    print(f"Проверено кадров: {padding_checked}. Ошибок: {padding_failed}. "
-          f"Допуск: {PADDING_TOLERANCE_MM} мм.")
-    raise SystemExit(0 if padding_checked and not padding_failed else 1)
-
-if cnt > 0:
-    mae = total_error / cnt
-
-    print(f"Обработано снимков: {cnt}")
-    print(f"MAE: {mae:.3f} мм")
+    if not checked and selected_filename is not None:
+        raise ValueError(f"Снимок {selected_filename} не найден в {METADATA_FILE}")
+    if check_padding:
+        print(f"Проверено кадров: {checked}. Ошибок: {failed}. Допуск: {PADDING_TOLERANCE_MM} мм.")
+        return 0 if checked and not failed else 1
+    if not measured:
+        print("Не удалось обработать ни одного снимка")
+        return 1
+    print(f"Обработано снимков: {measured}")
+    print(f"MAE: {total_error / measured:.3f} мм")
     print(f"Максимальная ошибка: {max_error:.3f} мм")
     print(f"Снимок с максимальной ошибкой: {max_error_filename}")
-else:
-    print("Не удалось обработать ни одного снимка")
+    return 1 if failed else 0
+
+
+def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--data-dir", type=Path, default=Path(__file__).resolve().parent / "HC18")
+    parser.add_argument("--filename")
+    parser.add_argument("--check-padding", action="store_true",
+                        help="Сравнить HC по заполненной маске до полей, с полями и после снятия")
+    args = parser.parse_args()
+    try:
+        return evaluate(args.data_dir, args.filename, args.check_padding)
+    except (OSError, ValueError, csv.Error) as error:
+        parser.exit(1, f"Ошибка проверки HC: {error}\n")
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
