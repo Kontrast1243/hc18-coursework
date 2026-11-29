@@ -20,14 +20,12 @@ class PipelineTests(unittest.TestCase):
         cv2.circle(mask, (75, 75), radius_px, 255, cv2.FILLED)
         cv2.circle(mask, (145, 145), 3, 255, cv2.FILLED)
         expected_mm = 2 * math.pi * radius_px * pixel_size
-        # Граница круга на пиксельной сетке отклоняется от идеальной до пикселя.
         self.assertAlmostEqual(measure_mask_hc(mask, pixel_size), expected_mm,
                                delta=2 * math.pi * pixel_size)
 
     def test_mask_overlap(self):
         reference = np.array([[255, 255, 0], [0, 0, 0]], dtype=np.uint8)
         self.assertEqual(mask_overlap(reference > 0, reference), (1.0, 1.0))
-        # Один общий пиксель, три в объединении.
         shifted = np.array([[0, 1, 1], [0, 0, 0]], dtype=bool)
         self.assertEqual(mask_overlap(shifted, reference), (0.5, 1 / 3))
 
@@ -37,7 +35,6 @@ class PipelineTests(unittest.TestCase):
             measure_mask_hc(mask, 0.2)
 
     def test_clipped_annotation(self):
-        # Сначала рисуем весь эллипс, затем отрезаем левый участок.
         line = np.zeros((100, 160), dtype=np.uint8)
         expected = np.zeros_like(line)
         cv2.ellipse(line, (70, 50), (45, 30), 0, 0, 360, 255, 1)
@@ -46,7 +43,6 @@ class PipelineTests(unittest.TestCase):
         restored = np.asarray(fill_contour(Image.fromarray(line[:, 48:]))) > 0
         self.assertEqual(restored.shape, expected.shape)
         self.assertTrue(restored[50, 0])
-        # При повторной подгонке эллипса возможны расхождения вдоль границы.
         iou = np.count_nonzero(restored & expected) / np.count_nonzero(restored | expected)
         self.assertGreater(iou, 0.98)
 
