@@ -1,0 +1,64 @@
+{
+  "winner": {
+    "name": "unet_aug",
+    "variant": "tuned_per_run",
+    "score": 1.270354976489019,
+    "settings": {
+      "threshold": 0.6,
+      "kernel_size": 1,
+      "min_area_px": 0
+    }
+  },
+  "settings_by_run": {
+    "unet_base": {
+      "threshold": 0.5,
+      "kernel_size": 3,
+      "min_area_px": 0
+    },
+    "unet_aug": {
+      "threshold": 0.6,
+      "kernel_size": 1,
+      "min_area_px": 0
+    },
+    "linknet_base": {
+      "threshold": 0.5,
+      "kernel_size": 3,
+      "min_area_px": 0
+    },
+    "linknet_aug": {
+      "threshold": 0.6,
+      "kernel_size": 1,
+      "min_area_px": 0
+    },
+    "fpn_base": {
+      "threshold": 0.5,
+      "kernel_size": 5,
+      "min_area_px": 0
+    },
+    "fpn_aug": {
+      "threshold": 0.5,
+      "kernel_size": 3,
+      "min_area_px": 0
+    },
+    "unetpp_base": {
+      "threshold": 0.6,
+      "kernel_size": 3,
+      "min_area_px": 0
+    },
+    "unetpp_aug": {
+      "threshold": 0.4,
+      "kernel_size": 3,
+      "min_area_px": 0
+    },
+    "pspnet_base": {
+      "threshold": 0.6,
+      "kernel_size": 1,
+      "min_area_px": 0
+    },
+    "pspnet_aug": {
+      "threshold": 0.6,
+      "kernel_size": 3,
+      "min_area_px": 0
+    }
+  }
+}

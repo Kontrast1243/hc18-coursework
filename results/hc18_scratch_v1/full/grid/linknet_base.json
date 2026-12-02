@@ -1,0 +1,352 @@
+{
+  "source": {
+    "frames": [
+      "020_HC.png",
+      "022_2HC.png",
+      "022_HC.png",
+      "037_HC.png",
+      "051_HC.png",
+      "062_HC.png",
+      "076_HC.png",
+      "082_2HC.png",
+      "082_HC.png",
+      "093_2HC.png",
+      "093_HC.png",
+      "096_HC.png",
+      "108_2HC.png",
+      "108_3HC.png",
+      "108_HC.png",
+      "113_HC.png",
+      "117_HC.png",
+      "139_HC.png",
+      "140_HC.png",
+      "154_HC.png",
+      "160_HC.png",
+      "192_2HC.png",
+      "192_HC.png",
+      "195_2HC.png",
+      "195_HC.png",
+      "198_2HC.png",
+      "198_HC.png",
+      "205_HC.png",
+      "209_HC.png",
+      "245_2HC.png",
+      "245_3HC.png",
+      "245_HC.png",
+      "249_HC.png",
+      "272_HC.png",
+      "282_HC.png",
+      "283_HC.png",
+      "288_HC.png",
+      "300_2HC.png",
+      "300_HC.png",
+      "301_HC.png",
+      "306_HC.png",
+      "309_HC.png",
+      "316_HC.png",
+      "320_HC.png",
+      "332_HC.png",
+      "372_HC.png",
+      "374_HC.png",
+      "405_HC.png",
+      "410_2HC.png",
+      "410_HC.png",
+      "417_HC.png",
+      "420_HC.png",
+      "422_HC.png",
+      "423_HC.png",
+      "436_HC.png",
+      "440_2HC.png",
+      "440_HC.png",
+      "447_HC.png",
+      "457_2HC.png",
+      "457_HC.png",
+      "461_HC.png",
+      "464_HC.png",
+      "468_2HC.png",
+      "468_HC.png",
+      "470_HC.png",
+      "472_HC.png",
+      "473_HC.png",
+      "492_HC.png",
+      "515_HC.png",
+      "516_HC.png",
+      "529_HC.png",
+      "552_HC.png",
+      "569_HC.png",
+      "585_HC.png",
+      "595_HC.png",
+      "612_HC.png",
+      "615_HC.png",
+      "620_HC.png",
+      "623_HC.png",
+      "654_HC.png",
+      "680_HC.png",
+      "697_HC.png",
+      "698_HC.png",
+      "713_HC.png",
+      "731_2HC.png",
+      "731_3HC.png",
+      "731_HC.png",
+      "743_HC.png",
+      "748_HC.png",
+      "761_HC.png",
+      "768_2HC.png",
+      "768_HC.png",
+      "772_HC.png",
+      "780_2HC.png",
+      "780_HC.png",
+      "781_HC.png",
+      "782_HC.png",
+      "801_HC.png",
+      "805_HC.png"
+    ],
+    "grid": [
+      {
+        "threshold": 0.5,
+        "kernel_size": 1,
+        "min_area_px": 0
+      },
+      {
+        "threshold": 0.5,
+        "kernel_size": 1,
+        "min_area_px": 100
+      },
+      {
+        "threshold": 0.5,
+        "kernel_size": 1,
+        "min_area_px": 500
+      },
+      {
+        "threshold": 0.5,
+        "kernel_size": 3,
+        "min_area_px": 0
+      },
+      {
+        "threshold": 0.5,
+        "kernel_size": 3,
+        "min_area_px": 100
+      },
+      {
+        "threshold": 0.5,
+        "kernel_size": 3,
+        "min_area_px": 500
+      },
+      {
+        "threshold": 0.5,
+        "kernel_size": 5,
+        "min_area_px": 0
+      },
+      {
+        "threshold": 0.5,
+        "kernel_size": 5,
+        "min_area_px": 100
+      },
+      {
+        "threshold": 0.5,
+        "kernel_size": 5,
+        "min_area_px": 500
+      },
+      {
+        "threshold": 0.4,
+        "kernel_size": 1,
+        "min_area_px": 0
+      },
+      {
+        "threshold": 0.4,
+        "kernel_size": 1,
+        "min_area_px": 100
+      },
+      {
+        "threshold": 0.4,
+        "kernel_size": 1,
+        "min_area_px": 500
+      },
+      {
+        "threshold": 0.4,
+        "kernel_size": 3,
+        "min_area_px": 0
+      },
+      {
+        "threshold": 0.4,
+        "kernel_size": 3,
+        "min_area_px": 100
+      },
+      {
+        "threshold": 0.4,
+        "kernel_size": 3,
+        "min_area_px": 500
+      },
+      {
+        "threshold": 0.4,
+        "kernel_size": 5,
+        "min_area_px": 0
+      },
+      {
+        "threshold": 0.4,
+        "kernel_size": 5,
+        "min_area_px": 100
+      },
+      {
+        "threshold": 0.4,
+        "kernel_size": 5,
+        "min_area_px": 500
+      },
+      {
+        "threshold": 0.6,
+        "kernel_size": 1,
+        "min_area_px": 0
+      },
+      {
+        "threshold": 0.6,
+        "kernel_size": 1,
+        "min_area_px": 100
+      },
+      {
+        "threshold": 0.6,
+        "kernel_size": 1,
+        "min_area_px": 500
+      },
+      {
+        "threshold": 0.6,
+        "kernel_size": 3,
+        "min_area_px": 0
+      },
+      {
+        "threshold": 0.6,
+        "kernel_size": 3,
+        "min_area_px": 100
+      },
+      {
+        "threshold": 0.6,
+        "kernel_size": 3,
+        "min_area_px": 500
+      },
+      {
+        "threshold": 0.6,
+        "kernel_size": 5,
+        "min_area_px": 0
+      },
+      {
+        "threshold": 0.6,
+        "kernel_size": 5,
+        "min_area_px": 100
+      },
+      {
+        "threshold": 0.6,
+        "kernel_size": 5,
+        "min_area_px": 500
+      }
+    ]
+  },
+  "scores": [
+    {
+      "score": 1.5317141093029858,
+      "measured": 99
+    },
+    {
+      "score": 1.5317141093029858,
+      "measured": 99
+    },
+    {
+      "score": 1.5317141093029858,
+      "measured": 99
+    },
+    {
+      "score": 1.5302457786780261,
+      "measured": 99
+    },
+    {
+      "score": 1.5302457786780261,
+      "measured": 99
+    },
+    {
+      "score": 1.5302457786780261,
+      "measured": 99
+    },
+    {
+      "score": 1.533307789505153,
+      "measured": 99
+    },
+    {
+      "score": 1.533307789505153,
+      "measured": 99
+    },
+    {
+      "score": 1.533307789505153,
+      "measured": 99
+    },
+    {
+      "score": 1.5962985022492329,
+      "measured": 99
+    },
+    {
+      "score": 1.5962985022492329,
+      "measured": 99
+    },
+    {
+      "score": 1.5962985022492329,
+      "measured": 99
+    },
+    {
+      "score": 1.6195504658910678,
+      "measured": 99
+    },
+    {
+      "score": 1.6195504658910678,
+      "measured": 99
+    },
+    {
+      "score": 1.6195504658910678,
+      "measured": 99
+    },
+    {
+      "score": 1.608229733550439,
+      "measured": 99
+    },
+    {
+      "score": 1.608229733550439,
+      "measured": 99
+    },
+    {
+      "score": 1.608229733550439,
+      "measured": 99
+    },
+    {
+      "score": 1.5912243781744728,
+      "measured": 99
+    },
+    {
+      "score": 1.5912243781744728,
+      "measured": 99
+    },
+    {
+      "score": 1.5912243781744728,
+      "measured": 99
+    },
+    {
+      "score": 1.5795623338929754,
+      "measured": 99
+    },
+    {
+      "score": 1.5795623338929754,
+      "measured": 99
+    },
+    {
+      "score": 1.5795623338929754,
+      "measured": 99
+    },
+    {
+      "score": 1.5744713154028207,
+      "measured": 99
+    },
+    {
+      "score": 1.5744713154028207,
+      "measured": 99
+    },
+    {
+      "score": 1.5744713154028207,
+      "measured": 99
+    }
+  ]
+}
