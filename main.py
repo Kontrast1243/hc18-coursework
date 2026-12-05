@@ -18,7 +18,7 @@ from read_data import pad_image, read_gray
 
 ROOT = Path(__file__).resolve().parent
 SERIES = Path("hc18_scratch_v1/full")
-RUN = "fpn_aug"
+RUN = "fpn_base"
 COLUMNS = ("filename", "center_x_mm", "center_y_mm", "semi_axes_a_mm",
            "semi_axes_b_mm", "angle_rad")
 

@@ -4,6 +4,7 @@ import unittest
 from itertools import product
 from pathlib import Path
 from tempfile import TemporaryDirectory
+from unittest.mock import Mock
 
 import cv2
 import numpy as np
@@ -43,6 +44,10 @@ class FrameReportTests(unittest.TestCase):
             report = ns["write_report"]("unet_base", "validation", "baseline", ns["BASELINE"], names, (root, {}))
             with report.open(encoding="utf-8", newline="") as stream:
                 rows = list(csv.DictReader(stream))
+            report_mae, n_measured = ns["report_score"](report, names)
+            ns["save_json"] = Mock()
+            ns["GRID"] = [ns["BASELINE"], dict(ns["BASELINE"], min_area_px=80 * 80 + 1)]
+            scores = ns["grid_scores"]("unet_base", names, (root, {}))
 
         self.assertEqual([row["filename"] for row in rows], names)
         measured, unannotated, empty = rows
@@ -51,10 +56,19 @@ class FrameReportTests(unittest.TestCase):
         ellipse, hc = measure_frame(mask, 0.2)
         self.assertAlmostEqual(float(measured["hc_pred_mm"]), hc)
         self.assertEqual((float(measured["axis1_px"]), float(measured["axis2_px"])), ellipse[1])
-        self.assertAlmostEqual(float(measured["penalized_hc_error_pct"]), min(100 * abs(hc - 28) / 28, 5))
+        self.assertAlmostEqual(float(measured["abs_error_mm"]), abs(hc - 28))
         self.assertEqual(unannotated["hc_pred_mm"], measured["hc_pred_mm"])
         self.assertEqual(unannotated["dice"], "")
-        self.assertEqual(float(unannotated["penalized_hc_error_pct"]), 5.0)
+        self.assertAlmostEqual(float(unannotated["abs_error_mm"]), abs(hc - 40))
         self.assertEqual(float(empty["dice"]), 0.0)
         self.assertEqual(empty["hc_pred_mm"], "")
-        self.assertEqual(float(empty["penalized_hc_error_pct"]), 5.0)
+        self.assertEqual(empty["abs_error_mm"], "")
+        expected_mae = (abs(hc - 28) + abs(hc - 40)) / 2
+        self.assertGreater(abs(hc - 40), 0.05 * 40)
+        self.assertEqual(n_measured, 2)
+        self.assertAlmostEqual(report_mae, expected_mae)
+        self.assertAlmostEqual(scores[0]["mae_mm"], expected_mae)
+        self.assertEqual(scores[0]["measured"], 2)
+        self.assertEqual(scores[1], {"mae_mm": None, "measured": 0})
+        self.assertEqual(ns["best_grid_index"](scores), 0)
+        self.assertIsNone(ns["best_grid_index"]([scores[1]]))

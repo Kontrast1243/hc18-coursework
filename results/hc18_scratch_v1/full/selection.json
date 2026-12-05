@@ -1,28 +1,28 @@
 {
   "winner": {
-    "name": "unet_aug",
+    "name": "unetpp_aug",
     "variant": "tuned_per_run",
-    "score": 1.270354976489019,
+    "mae_mm": 2.339297981374815,
     "settings": {
-      "threshold": 0.6,
-      "kernel_size": 1,
+      "threshold": 0.5,
+      "kernel_size": 3,
       "min_area_px": 0
     }
   },
   "settings_by_run": {
     "unet_base": {
-      "threshold": 0.5,
+      "threshold": 0.6,
       "kernel_size": 3,
       "min_area_px": 0
     },
     "unet_aug": {
       "threshold": 0.6,
-      "kernel_size": 1,
+      "kernel_size": 5,
       "min_area_px": 0
     },
     "linknet_base": {
       "threshold": 0.5,
-      "kernel_size": 3,
+      "kernel_size": 1,
       "min_area_px": 0
     },
     "linknet_aug": {
@@ -32,12 +32,12 @@
     },
     "fpn_base": {
       "threshold": 0.5,
-      "kernel_size": 5,
+      "kernel_size": 3,
       "min_area_px": 0
     },
     "fpn_aug": {
-      "threshold": 0.5,
-      "kernel_size": 3,
+      "threshold": 0.6,
+      "kernel_size": 1,
       "min_area_px": 0
     },
     "unetpp_base": {
@@ -46,7 +46,7 @@
       "min_area_px": 0
     },
     "unetpp_aug": {
-      "threshold": 0.4,
+      "threshold": 0.5,
       "kernel_size": 3,
       "min_area_px": 0
     },
@@ -57,7 +57,7 @@
     },
     "pspnet_aug": {
       "threshold": 0.6,
-      "kernel_size": 3,
+      "kernel_size": 1,
       "min_area_px": 0
     }
   }

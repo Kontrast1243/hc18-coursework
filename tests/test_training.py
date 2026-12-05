@@ -186,7 +186,7 @@ class TrainingTests(unittest.TestCase):
         self.assertEqual(row["filename"], name)
         self.assertEqual(row["status"], "prediction_error")
         self.assertEqual(row["detail"], errors[name])
-        self.assertEqual(float(row["penalized_hc_error_pct"]), 5.0)
+        self.assertEqual(row["abs_error_mm"], "")
 
     def test_regression_augmentation_uses_same_pixels_and_corrected_scale(self):
         name = self.ns["train_names"][0]

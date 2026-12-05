@@ -40,7 +40,8 @@ class SelectionTests(unittest.TestCase):
             (dest / "done.json").write_text("{}")
 
     def grid_scores(self, name, *args):
-        return [dict(score=score, measured=self.measured[name]) for score in self.scores[name]]
+        measured = self.measured[name]
+        return [dict(mae_mm=mae if measured else None, measured=measured) for mae in self.scores[name]]
 
     def write_report(self, name, split, variant, settings, filenames, cache):
         self.reports[split, name, variant] = settings
@@ -88,4 +89,11 @@ class SelectionTests(unittest.TestCase):
         saved = self.ns["read_json"](self.root / "selection.json")
         self.assertEqual(saved["settings_by_run"]["unet_base"], self.grid[0])
         self.assertEqual(saved["winner"]["variant"], "baseline")
-        self.assertEqual(saved["winner"]["score"], 0.2)
+        self.assertEqual(saved["winner"]["mae_mm"], 0.2)
+
+    def test_test_set_rejects_selection_from_percentage_metric(self):
+        path = self.root / "selection.json"
+        path.write_text(json.dumps({"winner": {"score": 1.27}, "settings_by_run": {}}))
+        with self.assertRaisesRegex(ValueError, "MAE"):
+            self.ns["evaluate_frozen_test"]()
+        self.ns["predict_frames"].assert_not_called()
